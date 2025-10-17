@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Resume Screener</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .form-group { margin: 20px 0; }
+        input, textarea, button { padding: 10px; margin: 5px; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+        .result { background: #f8f9fa; padding: 15px; margin: 10px 0; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Smart Resume Screener</h1>
+        
+        <div class="form-group">
+            <h3>Upload Resume</h3>
+            <input type="file" id="resumeFile" accept=".pdf">
+            <button onclick="uploadResume()">Upload</button>
+        </div>
+        
+        <div class="form-group">
+            <h3>Add Job Description</h3>
+            <input type="text" id="jobTitle" placeholder="Job Title">
+            <textarea id="jobDesc" placeholder="Job Description" rows="4" cols="50"></textarea>
+            <button onclick="addJob()">Add Job</button>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        async function uploadResume() {
+            const file = document.getElementById('resumeFile').files[0];
+            if (!file) return alert('Please select a file');
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const response = await fetch('/upload_resume', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            document.getElementById('results').innerHTML += `<div class="result">Resume uploaded: ID ${result.id}</div>`;
+        }
+        
+        async function addJob() {
+            const title = document.getElementById('jobTitle').value;
+            const description = document.getElementById('jobDesc').value;
+            if (!title || !description) return alert('Please fill all fields');
+            
+            const formData = new FormData();
+            formData.append('title', title);
+            formData.append('description', description);
+            
+            const response = await fetch('/add_job', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            document.getElementById('results').innerHTML += `<div class="result">Job added: ID ${result.id}</div>`;
+        }
+    </script>
+</body>
+</html>
